@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "content:export": "tsx tools/xhs/export-favorites.ts",
+    "content:fetch-notes": "tsx tools/xhs/fetch-note.ts",
+    "content:review": "tsx tools/xhs/review-queue.ts",
     "test": "vitest run"
   },
   "dependencies": {
