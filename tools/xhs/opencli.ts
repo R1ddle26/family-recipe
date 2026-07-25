@@ -1,0 +1,33 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
+
+export function resolveOpenCliEntry(): string {
+  return "C:\\Users\\87137\\AppData\\Roaming\\npm\\node_modules\\@jackwener\\opencli\\dist\\src\\main.js";
+}
+
+const FORBIDDEN_ARGUMENT = /^(publish|delete-note|draft-delete|draft-clear|follow|unfollow)$/i;
+
+export async function runOpenCli(args: readonly string[]): Promise<unknown> {
+  if (args.some((argument) => FORBIDDEN_ARGUMENT.test(argument))) {
+    throw new Error("Write-capable OpenCLI commands are forbidden in the content pipeline");
+  }
+
+  const { stdout, stderr } = await execFileAsync(process.execPath, [resolveOpenCliEntry(), ...args], {
+    encoding: "utf8",
+    maxBuffer: 32 * 1024 * 1024,
+    windowsHide: true,
+  });
+
+  if (stderr.trim()) {
+    const sanitized = stderr.replace(/xsec_token=[^&\s]+/g, "xsec_token=[redacted]");
+    throw new Error(`OpenCLI failed: ${sanitized.trim()}`);
+  }
+
+  try {
+    return JSON.parse(stdout);
+  } catch (error) {
+    throw new Error(`OpenCLI returned invalid JSON: ${(error as Error).message}`);
+  }
+}

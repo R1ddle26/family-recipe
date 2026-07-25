@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "content:export": "tsx tools/xhs/export-favorites.ts",
     "test": "vitest run"
   },
   "dependencies": {
