@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.tmp/
+.env
+.env.*
+!.env.example
+content/private/
+content/curated/
+outputs/family-recipe/private/
+playwright-report/
+test-results/
+*.xsec.json
+*.cookie.json
+
