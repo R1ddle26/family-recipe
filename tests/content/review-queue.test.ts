@@ -8,7 +8,7 @@ import {
 
 const favoriteA = {
   id: "aaaaaaaaaaaaaaaaaaaaaaaa",
-  title: "麻辣藤椒鸡",
+  title: "测试菜谱甲",
   author: "作者甲",
   type: "normal",
   cover: "https://example.com/a.webp",

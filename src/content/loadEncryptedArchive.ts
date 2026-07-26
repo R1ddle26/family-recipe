@@ -1,4 +1,4 @@
-import type { CatalogRecipe } from "./catalogTypes";
+import { catalogSchema, type CatalogRecipe } from "./catalogTypes";
 import {
   base64UrlToBytes,
   decryptPayload,
@@ -14,24 +14,50 @@ export interface UnlockedArchive {
   dispose: () => void;
 }
 
+export class ArchiveAuthenticationError extends Error {}
+export class ArchiveUnavailableError extends Error {}
+export class ArchiveCorruptError extends Error {}
+
 async function fetchEnvelope(url: string): Promise<EncryptedEnvelope> {
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) throw new Error("Encrypted archive is unavailable");
-  return response.json() as Promise<EncryptedEnvelope>;
+  try {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new ArchiveUnavailableError("Encrypted archive is unavailable");
+    return response.json() as Promise<EncryptedEnvelope>;
+  } catch (error) {
+    if (error instanceof ArchiveUnavailableError) throw error;
+    throw new ArchiveUnavailableError("Encrypted archive is unavailable");
+  }
 }
 
 export async function loadEncryptedArchive(password: string): Promise<UnlockedArchive> {
   const secureBase = `${import.meta.env.BASE_URL}secure/`;
-  const manifestResponse = await fetch(`${secureBase}manifest.json`, { cache: "no-store" });
-  if (!manifestResponse.ok) throw new Error("Encrypted archive is unavailable");
-  const manifest = await manifestResponse.json() as SecureManifest;
+  let manifest: SecureManifest;
+  try {
+    const manifestResponse = await fetch(`${secureBase}manifest.json`, { cache: "no-store" });
+    if (!manifestResponse.ok) throw new Error();
+    manifest = await manifestResponse.json() as SecureManifest;
+  } catch {
+    throw new ArchiveUnavailableError("Encrypted archive is unavailable");
+  }
   const key = await deriveContentKey(password, base64UrlToBytes(manifest.kdf.salt), manifest.kdf.iterations);
 
-  const verifier = await decryptPayload(await fetchEnvelope(`${secureBase}${manifest.verifier}`), key);
-  if (new TextDecoder().decode(verifier) !== "family-recipe-verifier-v1") throw new Error("Authentication failed");
-  const catalogBytes = await decryptPayload(await fetchEnvelope(`${secureBase}${manifest.catalog}`), key);
-  const recipes = JSON.parse(new TextDecoder().decode(catalogBytes)) as CatalogRecipe[];
-  if (!Array.isArray(recipes) || recipes.length !== manifest.recipeCount) throw new Error("Invalid encrypted catalog");
+  try {
+    const verifier = await decryptPayload(await fetchEnvelope(`${secureBase}${manifest.verifier}`), key);
+    if (new TextDecoder().decode(verifier) !== "family-recipe-verifier-v1") throw new Error();
+  } catch (error) {
+    if (error instanceof ArchiveUnavailableError) throw error;
+    throw new ArchiveAuthenticationError("Authentication failed");
+  }
+
+  let recipes: CatalogRecipe[];
+  try {
+    const catalogBytes = await decryptPayload(await fetchEnvelope(`${secureBase}${manifest.catalog}`), key);
+    recipes = catalogSchema.parse(JSON.parse(new TextDecoder().decode(catalogBytes)));
+    if (recipes.length !== manifest.recipeCount) throw new Error();
+  } catch (error) {
+    if (error instanceof ArchiveUnavailableError) throw error;
+    throw new ArchiveCorruptError("Invalid encrypted catalog");
+  }
 
   const cache = new Map<string, Promise<string>>();
   const objectUrls = new Set<string>();
@@ -48,6 +74,9 @@ export async function loadEncryptedArchive(password: string): Promise<UnlockedAr
       const url = URL.createObjectURL(new Blob([copy.buffer], { type: envelope.mime }));
       objectUrls.add(url);
       return url;
+    }).catch((error) => {
+      cache.delete(asset);
+      throw error;
     });
     cache.set(asset, pending);
     return pending;

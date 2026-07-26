@@ -5,7 +5,7 @@ import { searchRecipes } from "../../src/features/catalog/search";
 const recipes = [
   {
     id: "dry-pot-potato",
-    name: "干锅土豆片",
+    name: "测试素菜一号",
     primaryCategory: "素菜",
     secondaryCategory: "全部素菜",
     meatType: null,
@@ -13,7 +13,7 @@ const recipes = [
   },
   {
     id: "pepper-beef",
-    name: "双椒牛肉",
+    name: "测试荤菜二号",
     primaryCategory: "荤菜",
     secondaryCategory: "牛肉",
     meatType: "牛",
@@ -33,7 +33,7 @@ describe("searchRecipes", () => {
 
   it("ignores spaces and letter case", () => {
     expect(searchRecipes(recipes, " PEPPER ").map((item) => item.id)).toEqual([]);
-    expect(searchRecipes(recipes, "  双 椒  ").map((item) => item.id)).toEqual([
+    expect(searchRecipes(recipes, "  测试 荤菜  ").map((item) => item.id)).toEqual([
       "pepper-beef",
     ]);
   });

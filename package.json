@@ -12,6 +12,7 @@
     "content:review": "tsx tools/xhs/review-queue.ts",
     "preview": "vite preview",
     "secure:build": "tsx tools/security/encrypt-content.ts",
+    "security:names": "tsx tools/security/plaintext-scan.ts --generate-name-hashes",
     "security:scan": "tsx tools/security/plaintext-scan.ts",
     "test": "vitest run"
   },

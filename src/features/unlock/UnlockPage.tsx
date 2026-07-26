@@ -1,5 +1,6 @@
 import { Eye, EyeOff, KeyRound } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { ArchiveAuthenticationError, ArchiveCorruptError } from "../../content/loadEncryptedArchive";
 
 export function UnlockPage({ onUnlock }: { onUnlock: (password: string) => Promise<void> }) {
   const [password, setPassword] = useState("");
@@ -14,8 +15,10 @@ export function UnlockPage({ onUnlock }: { onUnlock: (password: string) => Promi
     try {
       await onUnlock(password);
       setPassword("");
-    } catch {
-      setError("密码不正确，请重试");
+    } catch (caught) {
+      if (caught instanceof ArchiveAuthenticationError) setError("密码不正确，请重试");
+      else if (caught instanceof ArchiveCorruptError) setError("菜谱数据校验失败，请联系维护人");
+      else setError("菜谱暂时无法加载，请检查网络后重试");
     } finally {
       setBusy(false);
     }

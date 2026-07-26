@@ -4,7 +4,7 @@ import { parseFavoriteSnapshot } from "../../tools/xhs/export-favorites";
 
 const noteA = {
   id: "aaaaaaaaaaaaaaaaaaaaaaaa",
-  title: "麻辣藤椒鸡",
+  title: "测试菜谱甲",
   author: "作者甲",
   type: "normal",
   cover: "https://example.com/a.webp",
@@ -14,7 +14,7 @@ const noteA = {
 
 const noteB = {
   id: "bbbbbbbbbbbbbbbbbbbbbbbb",
-  title: "青椒擂土豆片",
+  title: "测试菜谱乙",
   author: "作者乙",
   type: "video",
   cover: "https://example.com/b.webp",

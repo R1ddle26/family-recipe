@@ -9,6 +9,7 @@ import {
   encryptPayload,
   type SecureManifest,
 } from "../../src/security/cryptoFormat";
+import { catalogSchema } from "../../src/content/catalogTypes";
 
 interface ArchiveRecipe {
   id: string;
@@ -43,6 +44,7 @@ async function digestName(bytes: Uint8Array): Promise<string> {
 
 export async function buildSecureArchive(options: BuildSecureArchiveOptions): Promise<SecureManifest> {
   if (options.password.length < 16) throw new Error("RECIPE_SITE_PASSWORD must contain at least 16 characters");
+  const recipes = catalogSchema.parse(options.recipes);
   const outputRoot = path.resolve(options.outputRoot);
   const parent = path.dirname(outputRoot);
   if (path.basename(outputRoot) !== "secure" && !outputRoot.includes(`${path.sep}.tmp${path.sep}`)) {
@@ -58,12 +60,12 @@ export async function buildSecureArchive(options: BuildSecureArchiveOptions): Pr
   const encoder = new TextEncoder();
 
   const verifierEnvelope = await encryptPayload(encoder.encode("family-recipe-verifier-v1"), key, "text/plain");
-  const catalogEnvelope = await encryptPayload(encoder.encode(JSON.stringify(options.recipes)), key, "application/json");
+  const catalogEnvelope = await encryptPayload(encoder.encode(JSON.stringify(recipes)), key, "application/json");
   await writeFile(path.join(outputRoot, "verifier.enc"), JSON.stringify(verifierEnvelope), "utf8");
   await writeFile(path.join(outputRoot, "catalog.enc"), JSON.stringify(catalogEnvelope), "utf8");
 
   const referencedAssets = new Set<string>();
-  for (const recipe of options.recipes) {
+  for (const recipe of recipes) {
     referencedAssets.add(recipe.coverAsset);
     for (const step of recipe.steps) if (step.imageAsset) referencedAssets.add(step.imageAsset);
   }
@@ -89,7 +91,7 @@ export async function buildSecureArchive(options: BuildSecureArchiveOptions): Pr
     verifier: "verifier.enc",
     catalog: "catalog.enc",
     assets: assetMap,
-    recipeCount: options.recipes.length,
+    recipeCount: recipes.length,
   };
   await writeFile(path.join(outputRoot, "manifest.json"), `${JSON.stringify(manifest)}\n`, "utf8");
   return manifest;

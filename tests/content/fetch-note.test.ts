@@ -6,9 +6,9 @@ describe("parseNoteRows", () => {
   it("turns OpenCLI field rows into a typed note detail", () => {
     expect(
       parseNoteRows("aaaaaaaaaaaaaaaaaaaaaaaa", [
-        { field: "title", value: "麻辣藤椒鸡" },
+        { field: "title", value: "测试菜谱甲" },
         { field: "author", value: "作者甲" },
-        { field: "content", value: "鸡腿切块，加藤椒和调料腌制。" },
+        { field: "content", value: "准备测试食材，按顺序完成步骤。" },
         { field: "likes", value: "100" },
         { field: "collects", value: "20" },
         { field: "comments", value: "3" },
@@ -16,9 +16,9 @@ describe("parseNoteRows", () => {
       ]),
     ).toEqual({
       id: "aaaaaaaaaaaaaaaaaaaaaaaa",
-      title: "麻辣藤椒鸡",
+      title: "测试菜谱甲",
       author: "作者甲",
-      content: "鸡腿切块，加藤椒和调料腌制。",
+      content: "准备测试食材，按顺序完成步骤。",
       likes: "100",
       collects: "20",
       comments: "3",
@@ -34,7 +34,7 @@ describe("parseNoteRows", () => {
 describe("selectItems", () => {
   it("selects explicit ids without refetching other candidates", () => {
     const items = [
-      { id: "a", title: "玉米这样做", author: "甲" },
+      { id: "a", title: "测试内容甲", author: "甲" },
       { id: "b", title: "街舞练习", author: "乙" },
     ] as never[];
 
