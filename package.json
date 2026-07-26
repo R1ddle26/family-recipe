@@ -4,19 +4,39 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
     "content:export": "tsx tools/xhs/export-favorites.ts",
     "content:fetch-notes": "tsx tools/xhs/fetch-note.ts",
+    "content:media": "tsx tools/xhs/download-media.ts",
     "content:review": "tsx tools/xhs/review-queue.ts",
+    "preview": "vite preview",
+    "secure:build": "tsx tools/security/encrypt-content.ts",
+    "security:scan": "tsx tools/security/plaintext-scan.ts",
     "test": "vitest run"
   },
   "dependencies": {
+    "lucide-react": "^1.27.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.12.1",
+    "@playwright/test": "^1.62.0",
+    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^26.1.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.4",
+    "jsdom": "^29.1.1",
     "sharp": "^0.35.3",
     "tsx": "^4.23.1",
     "typescript": "^7.0.2",
+    "vite": "^8.1.5",
     "vitest": "^4.1.10"
   }
 }

@@ -6,9 +6,11 @@ dist/
 !.env.example
 content/private/
 content/curated/
-outputs/family-recipe/private/
+# Local-only curation logic can contain favorite titles and source identifiers.
+tools/content/
+tests/content/build-dataset.test.ts
+outputs/family-recipe/
 playwright-report/
 test-results/
 *.xsec.json
 *.cookie.json
-
